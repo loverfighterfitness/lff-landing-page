@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, ne } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { calculatorLeads, InsertLead, InsertUser, leads, users } from "../drizzle/schema";
 
@@ -116,7 +116,21 @@ export async function getLeadById(id: number) {
 export async function getLeads(limit = 100) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  return db.select().from(leads).orderBy(desc(leads.createdAt)).limit(limit);
+  // The Android list is people waiting for an email, not enquiries: see getAndroidList.
+  return db.select().from(leads).where(ne(leads.source, ANDROID_LIST_SOURCE)).orderBy(desc(leads.createdAt)).limit(limit);
+}
+
+/** `leads.source` for people who asked to hear when the app is on Android (email is in `message`). */
+export const ANDROID_LIST_SOURCE = "android_list";
+
+export async function getAndroidList() {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  return db
+    .select({ email: leads.message, createdAt: leads.createdAt })
+    .from(leads)
+    .where(eq(leads.source, ANDROID_LIST_SOURCE))
+    .orderBy(desc(leads.createdAt));
 }
 
 export async function getCalculatorLeads(limit = 200) {

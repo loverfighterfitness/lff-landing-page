@@ -15,12 +15,12 @@ const OG_IMAGE =
 
 // Every path the client router renders. Anything else gets a real 404 status.
 const KNOWN_PATHS = new Set([
-  "", "/calculator", "/admin", "/admin/leads", "/shop", "/program", "/game", "/success", "/404",
+  "", "/calculator", "/admin", "/admin/leads", "/shop", "/program", "/game", "/christmas", "/success", "/404",
   ...localPages.map(p => p.path),
   LEARN_INDEX.path,
   ...articles.map(a => `/learn/${a.slug}`),
 ]);
-const NOINDEX_PATHS = new Set(["/admin", "/admin/leads", "/success", "/404", "/game"]);
+const NOINDEX_PATHS = new Set(["/admin", "/admin/leads", "/success", "/404", "/game", "/christmas"]);
 
 export function routeStatus(path: string): { status: number; noindex: boolean } {
   if (path.startsWith("/ref/")) return { status: 200, noindex: true };

@@ -7,6 +7,7 @@ import superjson from "superjson";
 import App from "./App";
 import { ADMIN_LOCKED_EVENT, clearAdminKey, getAdminKey } from "./lib/adminKey";
 import { initAnalytics } from "./lib/analytics";
+import { captureGift } from "./christmas/gift";
 import "./index.css";
 
 const queryClient = new QueryClient();
@@ -65,6 +66,8 @@ const trpcClient = trpc.createClient({
   ],
 });
 
+// Before analytics: takes friends' names out of a /christmas link so they're never logged.
+captureGift();
 initAnalytics();
 
 createRoot(document.getElementById("root")!).render(

@@ -31,7 +31,7 @@ export function setMuted(m: boolean) {
   if (m) stopMusic();
 }
 
-function beep(freq: number, start: number, dur: number, type: OscillatorType = "square", vol = 0.06) {
+export function beep(freq: number, start: number, dur: number, type: OscillatorType = "square", vol = 0.06) {
   const a = ac();
   if (!a || isMuted()) return;
   const osc = a.createOscillator();

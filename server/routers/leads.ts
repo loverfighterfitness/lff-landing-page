@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { publicProcedure, router, protectedProcedure } from "../_core/trpc";
-import { insertLead, getLeads, leadExists } from "../db";
+import { createHash } from "node:crypto";
+import { ANDROID_LIST_SOURCE, getAndroidList, insertLead, getLeads, leadExists } from "../db";
+import { clientIp } from "../_core/systemRouter";
 import { notifyOwner } from "../_core/notification";
 import { pushToAllDevices } from "../_core/push";
 import { sendEmail } from "../_core/email";
@@ -18,7 +20,50 @@ const GOAL_LABELS: Record<string, string> = {
   other: "Other",
 };
 
+/** Android list sign-ups per IP in the last hour, so nobody can flood the table. */
+const ANDROID_LIST_LIMIT = 10;
+const HOUR_MS = 60 * 60_000;
+const androidJoins = new Map<string, { count: number; until: number }>();
+
+function tooManyJoins(ip: string, now: number): boolean {
+  if (androidJoins.size > 1000) androidJoins.forEach((v, k) => { if (v.until <= now) androidJoins.delete(k); });
+  const rec = androidJoins.get(ip);
+  if (!rec || rec.until <= now) {
+    androidJoins.set(ip, { count: 1, until: now + HOUR_MS });
+    return false;
+  }
+  rec.count++;
+  return rec.count > ANDROID_LIST_LIMIT;
+}
+
 export const leadsRouter = router({
+  /**
+   * Public: "email me when the app is on Android" (from /christmas). Kept in `leads` under its own
+   * source. The phone column is too short for an email, so it holds a hash of it to spot repeats.
+   */
+  joinAndroidList: publicProcedure
+    .input(z.object({ email: z.string().trim().toLowerCase().max(254).pipe(z.email()) }))
+    .mutation(async ({ ctx, input }) => {
+      if (tooManyJoins(clientIp(ctx.req), Date.now())) {
+        throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Too many tries. Give it an hour and go again." });
+      }
+      const key = createHash("sha256").update(input.email).digest("hex").slice(0, 30);
+      if (!(await leadExists(key, ANDROID_LIST_SOURCE))) {
+        await insertLead({
+          name: "Android list",
+          contactMethod: "email",
+          phone: key,
+          goal: "other",
+          message: input.email,
+          source: ANDROID_LIST_SOURCE,
+        });
+      }
+      return { success: true } as const;
+    }),
+
+  /** Admin only: everyone waiting for the Android app. */
+  androidList: protectedProcedure.query(() => getAndroidList()),
+
   /**
    * Public mutation — anyone can submit a lead from the landing page.
    */

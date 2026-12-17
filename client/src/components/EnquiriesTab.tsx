@@ -37,7 +37,40 @@ function CopyIntro({ text }: { text: string }) {
   );
 }
 
+/** Everyone who asked (on /christmas) to hear when the app is on Android. Hidden while it's empty. */
+function AndroidList() {
+  const { data } = trpc.leads.androidList.useQuery();
+  const [copied, setCopied] = useState(false);
+  if (!data?.length) return null;
+  const emails = data.map((r) => r.email).filter(Boolean).join(", ");
+  return (
+    <div className="rounded-2xl p-5 mb-5 flex flex-wrap items-center justify-between gap-3" style={{ border: "1px solid rgba(234,230,210,0.3)", color: CREAM }}>
+      <p className="text-sm">
+        <b>{data.length}</b> {data.length === 1 ? "person is" : "people are"} waiting for the Android app
+      </p>
+      <button
+        type="button"
+        onClick={() => navigator.clipboard.writeText(emails).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); })}
+        className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.12em] uppercase px-4 py-2 rounded-full"
+        style={{ border: `1px solid ${CREAM}`, color: CREAM }}
+      >
+        {copied ? <Check size={13} /> : <Copy size={13} />}
+        {copied ? "Copied" : "Copy emails"}
+      </button>
+    </div>
+  );
+}
+
 export default function EnquiriesTab() {
+  return (
+    <>
+      <AndroidList />
+      <Enquiries />
+    </>
+  );
+}
+
+function Enquiries() {
   const { data, isLoading, error } = trpc.leads.list.useQuery();
 
   if (isLoading) return <div className="flex justify-center py-20"><Loader2 className="animate-spin" size={28} style={{ color: CREAM }} /></div>;

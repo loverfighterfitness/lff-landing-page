@@ -148,6 +148,13 @@ const ROUTE_META: Record<string, RouteMeta> = {
     url: "https://www.loverfighterfitness.com/game",
     image: "https://www.loverfighterfitness.com/game/og.png?v=2026-10-02d",
   },
+  // Shared by link, so the preview is the wrapping paper: it doesn't say what's inside.
+  "/christmas": {
+    title: "There's a present here for you",
+    description: "From Levi at Lover Fighter Fitness. Tap to open it.",
+    url: "https://www.loverfighterfitness.com/christmas",
+    image: "https://www.loverfighterfitness.com/christmas/og.png?v=1",
+  },
   "/calculator": {
     title: "Macro Calculator | Lover Fighter Fitness",
     description:

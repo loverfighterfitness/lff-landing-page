@@ -8,6 +8,8 @@ vi.mock("./db", () => ({
   insertLead: vi.fn().mockResolvedValue(undefined),
   getLeads: vi.fn().mockResolvedValue([]),
   leadExists: vi.fn().mockResolvedValue(false),
+  getAndroidList: vi.fn().mockResolvedValue([]),
+  ANDROID_LIST_SOURCE: "android_list",
 }));
 
 vi.mock("./_core/notification", () => ({
@@ -61,6 +63,45 @@ function createUserCtx(): TrpcContext {
     res: {} as TrpcContext["res"],
   };
 }
+
+describe("leads.joinAndroidList", () => {
+  const from = (ip: string): TrpcContext => ({ ...createPublicCtx(), req: { protocol: "https", headers: { "x-real-ip": ip } } as unknown as TrpcContext["req"] });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(leadExists).mockResolvedValue(false);
+  });
+
+  it("saves the whole email, with a key that fits the column, and doesn't ping Levi", async () => {
+    const email = "a.very.long.address.for.someone@a-long-domain.example.com";
+    await appRouter.createCaller(from("1.1.1.1")).leads.joinAndroidList({ email: ` ${email.toUpperCase()} ` });
+    const row = vi.mocked(insertLead).mock.calls[0][0];
+    expect(row).toMatchObject({ message: email, source: "android_list", contactMethod: "email" });
+    expect(row.phone.length).toBeLessThanOrEqual(30);
+    expect(notifyOwner).not.toHaveBeenCalled();
+  });
+
+  it("says yes to a repeat without saving it twice", async () => {
+    vi.mocked(leadExists).mockResolvedValue(true);
+    await expect(appRouter.createCaller(from("1.1.1.2")).leads.joinAndroidList({ email: "kim@example.com" })).resolves.toEqual({ success: true });
+    expect(insertLead).not.toHaveBeenCalled();
+  });
+
+  it("rejects something that isn't an email", async () => {
+    await expect(appRouter.createCaller(from("1.1.1.3")).leads.joinAndroidList({ email: "kim" })).rejects.toThrow();
+  });
+
+  it("stops one address flooding the list", async () => {
+    const caller = appRouter.createCaller(from("1.1.1.4"));
+    for (let i = 0; i < 10; i++) await caller.leads.joinAndroidList({ email: `a${i}@example.com` });
+    await expect(caller.leads.joinAndroidList({ email: "b@example.com" })).rejects.toMatchObject({ code: "TOO_MANY_REQUESTS" });
+  });
+
+  it("only shows the list to the admin", async () => {
+    await expect(appRouter.createCaller(createPublicCtx()).leads.androidList()).rejects.toThrow();
+    await expect(appRouter.createCaller(createAdminCtx()).leads.androidList()).resolves.toEqual([]);
+  });
+});
 
 describe("leads.submit", () => {
   beforeEach(() => {

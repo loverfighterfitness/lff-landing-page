@@ -20,6 +20,7 @@ const Referral = lazy(() => import("./pages/Referral"));
 const Shop = lazy(() => import("./pages/Shop"));
 const Program = lazy(() => import("./pages/Program"));
 const Game = lazy(() => import("./pages/Game"));
+const Christmas = lazy(() => import("./pages/Christmas"));
 const LocalPage = lazy(() => import("./pages/LocalPage"));
 const LearnIndex = lazy(() => import("./pages/Learn").then(m => ({ default: m.LearnIndex })));
 const LearnArticle = lazy(() => import("./pages/Learn"));
@@ -47,6 +48,7 @@ function Router() {
       <Route path={"/shop"} component={Shop} />
       <Route path={"/program"} component={Program} />
       <Route path={"/game"} component={Game} />
+      <Route path={"/christmas"} component={Christmas} />
       <Route path={"/success"} component={Success} />
       <Route path={"/ref/:code"} component={Referral} />
       <Route path={"/learn"} component={LearnIndex} />

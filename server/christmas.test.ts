@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { LAND_MS, BURST_MS, Opening, REPS } from "@/christmas/opening";
+import { BLOW_AT, BURST_MS, HUSH_AT, LAND_MS, Opening, REPS } from "@/christmas/opening";
 import { cleanName, giftLink, giftTitle, readGift, shareText } from "@/christmas/gift";
 import { platformOf } from "@/christmas/device";
+import { matrix, project } from "@/christmas/box3d";
+import { Spring } from "@/christmas/physics";
+import { chargePattern } from "@/christmas/sound";
 
 describe("opening the present", () => {
   const landed = () => {
@@ -33,7 +36,9 @@ describe("opening the present", () => {
     for (let i = 1; i < REPS; i++) expect(o.tap()).toBe("rep");
     expect(o.tap()).toBe("burst");
     expect(o.tap()).toBeNull();
-    expect(o.tick(BURST_MS)).toBe("opened");
+    expect(o.tick(BLOW_AT - 1)).toBeNull();
+    expect(o.tick(1)).toBe("blown");
+    expect(o.tick(BURST_MS - BLOW_AT)).toBe("opened");
     expect(o.tick(1000)).toBeNull();
     expect(o.phase).toBe("open");
   });
@@ -49,6 +54,28 @@ describe("opening the present", () => {
     o.skip();
     o.reset();
     expect([o.phase, o.reps]).toEqual(["held", 0]);
+  });
+});
+
+describe("how it moves and feels", () => {
+  it("has a spring that settles where it should, even after a long frame", () => {
+    const s = new Spring(0, 1, 190, 9);
+    s.v = 20;
+    for (let i = 0; i < 120; i++) s.step(i % 10 ? 16 : 50);
+    expect(s.x).toBeCloseTo(1, 2);
+  });
+
+  it("turns the box without stretching it", () => {
+    for (const yaw of [0, 0.7, 2.4, 5]) {
+      const p = project(matrix({ yaw, pitch: 1.1, roll: 0.4 }), [3, 4, 12]);
+      expect(Math.hypot(p.x, p.y, p.z)).toBeCloseTo(13, 6);
+    }
+  });
+
+  it("stops vibrating before the silence", () => {
+    const p = chargePattern();
+    expect(p.length).toBeGreaterThan(10);
+    expect(p.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(HUSH_AT);
   });
 });
 

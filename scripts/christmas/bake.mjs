@@ -20,6 +20,7 @@ const out = await build({
 const POSES = {
   handover: { hat: [27, -7], present: { cx: 13, bottom: 33, w: 24 } },
   stance: { hat: [34, -7] },
+  flex: { hat: [35, -7] },
   victory: { hat: [36, 12] },
 };
 const browser = await puppeteer.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true });

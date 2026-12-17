@@ -21,22 +21,26 @@ export default function Reveal({ gift, onReplay }: { gift: Gift; onReplay: () =>
       <div className="xmas-anim fixed inset-0" style={{ background: "linear-gradient(rgba(18,12,7,0.58), rgba(18,12,7,0.8) 45%, rgba(18,12,7,0.93))", animation: "xmas-dim 0.6s ease-out both" }} />
       <div className="relative min-h-full w-full max-w-[940px] mx-auto px-5 py-5 grid content-center gap-x-14 gap-y-4 md:grid-cols-2 md:items-center">
         {/* The gift, rising out of the box. */}
-        <div className="xmas-anim flex items-end justify-center md:order-2" style={{ animation: "xmas-rise 0.75s cubic-bezier(0.2,0.8,0.3,1) both" }}>
+        <div className="relative flex items-end justify-center md:order-2" style={{ perspective: 1100 }}>
+          <div aria-hidden="true" className="xmas-anim absolute inset-[-12%]" style={{ background: "radial-gradient(closest-side, rgba(255,226,160,0.5), rgba(255,226,160,0.16) 55%, transparent)", animation: "xmas-glow 3.4s ease-in-out infinite" }} />
           <img
             src={spriteUrl("victory")}
             alt="Pixel art Levi in a Santa hat with a fist in the air"
-            className="relative z-10"
-            style={{ height: "clamp(150px, 33dvh, 380px)", width: "auto", imageRendering: "pixelated", marginRight: "clamp(-26px, -3dvh, -14px)" }}
+            className="xmas-anim relative z-10"
+            style={{ height: "clamp(150px, 33dvh, 380px)", width: "auto", imageRendering: "pixelated", marginRight: "clamp(-26px, -3dvh, -14px)", transformOrigin: "50% 100%", animation: "xmas-land 0.6s cubic-bezier(0.5,0,0.8,1) 0.25s both" }}
           />
+          <div className="xmas-anim" style={{ animation: "xmas-rise 1.15s cubic-bezier(0.25,0.7,0.35,1) both" }}>
           <div
-            className="overflow-hidden"
-            style={{ height: "clamp(190px, 40dvh, 500px)", aspectRatio: "414 / 760", borderRadius: 26, border: `5px solid ${INK}`, boxShadow: `0 0 0 2px ${BROWN}, 0 0 60px rgba(255,232,178,0.35)` }}
+            className="xmas-anim relative overflow-hidden"
+            style={{ height: "clamp(190px, 40dvh, 500px)", aspectRatio: "414 / 760", borderRadius: 26, border: `5px solid ${INK}`, boxShadow: `0 0 0 2px ${BROWN}, 0 0 60px rgba(255,232,178,0.35)`, animation: "xmas-float 4.5s ease-in-out 1.2s infinite" }}
           >
             <img src="/app-screens/today.png" alt="The LFF Coaching app, open on The Hypertrophy Meta: Upper 1, with its exercises and a Start button" className="w-full block" />
+            <div aria-hidden="true" className="xmas-anim absolute inset-y-0 left-0 w-2/5" style={{ transform: "translateX(-160%)", background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent)", animation: "xmas-shine 0.9s ease-in-out 1s both" }} />
+          </div>
           </div>
         </div>
 
-        <div className="xmas-anim flex flex-col items-center md:items-start gap-4 text-center md:text-left" style={{ animation: "xmas-in 0.5s ease-out 0.35s both" }}>
+        <div className="xmas-anim flex flex-col items-center md:items-start gap-4 text-center md:text-left" style={{ animation: "xmas-in 0.5s ease-out 0.7s both" }}>
           <div ref={title} tabIndex={-1} className="outline-none w-full">
             <ArcadeTitle size={16} style={{ fontFamily: PIXEL_FONT, lineHeight: 1.6, textAlign: "inherit" }}>
               MERRY CHRISTMAS{gift.to ? `, ${gift.to.toUpperCase()}` : ""}

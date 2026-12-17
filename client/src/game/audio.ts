@@ -3,7 +3,7 @@ const MUTE_KEY = "lff-gym-muted";
 let ctx: AudioContext | null = null;
 let musicTimer: ReturnType<typeof setInterval> | null = null;
 
-function ac(): AudioContext | null {
+export function audioContext(): AudioContext | null {
   if (typeof window === "undefined") return null;
   if (!ctx) {
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -32,7 +32,7 @@ export function setMuted(m: boolean) {
 }
 
 export function beep(freq: number, start: number, dur: number, type: OscillatorType = "square", vol = 0.06) {
-  const a = ac();
+  const a = audioContext();
   if (!a || isMuted()) return;
   const osc = a.createOscillator();
   const gain = a.createGain();
@@ -73,7 +73,7 @@ const BASS = [110, 110, 131, 110, 147, 131, 110, 98];
 const LEAD = [440, 0, 523, 440, 587, 523, 0, 392];
 
 export function startMusic() {
-  if (musicTimer || isMuted() || !ac()) return;
+  if (musicTimer || isMuted() || !audioContext()) return;
   let step = 0;
   musicTimer = setInterval(() => {
     const i = step % 8;

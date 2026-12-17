@@ -3,12 +3,15 @@
  * held → (tap) landing → ready → (REPS taps) bursting → open
  */
 export type Phase = "held" | "landing" | "ready" | "bursting" | "open";
-export type OpeningEvent = "taken" | "landed" | "rep" | "burst" | "opened";
+export type OpeningEvent = "taken" | "landed" | "rep" | "burst" | "blown" | "opened";
 
 /** Taps it takes to get the lid off. */
 export const REPS = 3;
-export const LAND_MS = 700;
-export const BURST_MS = 1650;
+export const LAND_MS = 1050;
+export const BURST_MS = 3300;
+/** Inside the burst: the crate charges up, goes silent, then blows. */
+export const HUSH_AT = 1450;
+export const BLOW_AT = 1680;
 
 export class Opening {
   phase: Phase = "held";
@@ -17,6 +20,8 @@ export class Opening {
   t = 0;
   /** Ms since the last tap that counted. */
   sinceTap = 0;
+  /** The lid is off. */
+  blown = false;
 
   private go(phase: Phase) {
     this.phase = phase;
@@ -43,6 +48,10 @@ export class Opening {
       this.go("ready");
       return "landed";
     }
+    if (this.phase === "bursting" && !this.blown && this.t >= BLOW_AT) {
+      this.blown = true;
+      return "blown";
+    }
     if (this.phase === "bursting" && this.t >= BURST_MS) {
       this.go("open");
       return "opened";
@@ -59,6 +68,7 @@ export class Opening {
   reset() {
     this.reps = 0;
     this.sinceTap = 0;
+    this.blown = false;
     this.go("held");
   }
 }
